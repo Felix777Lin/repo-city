@@ -102,7 +102,8 @@ async function generateWithToken(login: string, token: string, maxRepos: number)
     const data = await fetchOwnerPage(login, after, token);
     if (!data) throw new GithubNotFoundError(login);
     if (!profile) profile = data.profile;
-    metrics.push(...data.repos.map(seedToMetric));
+    // 静态快照会提交进公开仓库，只保留公开仓库（token 可能带出自己账号的私有仓库）
+    metrics.push(...data.repos.filter((repo) => repo.visibility === "PUBLIC").map(seedToMetric));
     if (!data.hasNextPage) break;
     after = data.endCursor;
     if (metrics.length >= maxRepos) {

@@ -1,6 +1,6 @@
 {
   "login": "octocat",
-  "generatedAt": "2026-12-03T15:23:28.765Z",
+  "generatedAt": "2026-12-04T03:25:14.841Z",
   "scope": "public",
   "stale": false,
   "partial": false,
@@ -14,10 +14,10 @@
   "profile": {
     "login": "octocat",
     "name": "The Octocat",
-    "avatarUrl": "https://avatars.githubusercontent.com/u/583231?v=4",
-    "bio": null,
-    "followers": 25485,
-    "publicRepos": 8
+    "avatarUrl": "https://avatars.githubusercontent.com/u/583231?u=a59fef2a493e2b67dd13754231daf220c82ba84d&v=4",
+    "bio": "",
+    "followers": 25495,
+    "publicRepos": 6
   },
   "repos": [
     {
@@ -25,15 +25,15 @@
       "branch": "master",
       "commits": 6,
       "commitsCapped": false,
-      "stars": 634,
+      "stars": 635,
       "sizeKb": 190,
       "language": null,
       "languageColor": null,
       "pushedAt": "2024-07-12T15:04:33Z",
       "archived": false,
       "fork": false,
-      "visibility": "public",
-      "source": "rest",
+      "visibility": "PUBLIC",
+      "source": "graphql",
       "unknown": false
     },
     {
@@ -41,15 +41,15 @@
       "branch": "master",
       "commits": 4,
       "commitsCapped": false,
-      "stars": 1216,
+      "stars": 1218,
       "sizeKb": 335,
       "language": "CSS",
-      "languageColor": null,
+      "languageColor": "#663399",
       "pushedAt": "2024-08-11T11:57:01Z",
       "archived": false,
       "fork": false,
-      "visibility": "public",
-      "source": "rest",
+      "visibility": "PUBLIC",
+      "source": "graphql",
       "unknown": false
     },
     {
@@ -57,15 +57,15 @@
       "branch": "master",
       "commits": 3,
       "commitsCapped": false,
-      "stars": 4075,
+      "stars": 4080,
       "sizeKb": 1,
       "language": null,
       "languageColor": null,
       "pushedAt": "2024-08-20T23:54:42Z",
       "archived": false,
       "fork": false,
-      "visibility": "public",
-      "source": "rest",
+      "visibility": "PUBLIC",
+      "source": "graphql",
       "unknown": false
     },
     {
@@ -73,15 +73,15 @@
       "branch": "main",
       "commits": 3,
       "commitsCapped": false,
-      "stars": 14255,
+      "stars": 14257,
       "sizeKb": 2,
       "language": "HTML",
-      "languageColor": null,
+      "languageColor": "#e34c26",
       "pushedAt": "2024-08-21T15:25:42Z",
       "archived": false,
       "fork": false,
-      "visibility": "public",
-      "source": "rest",
+      "visibility": "PUBLIC",
+      "source": "graphql",
       "unknown": false
     },
     {
@@ -89,15 +89,15 @@
       "branch": "master",
       "commits": 1,
       "commitsCapped": false,
-      "stars": 846,
+      "stars": 847,
       "sizeKb": 160,
       "language": null,
       "languageColor": null,
       "pushedAt": "2024-05-06T10:29:56Z",
       "archived": false,
       "fork": false,
-      "visibility": "public",
-      "source": "rest",
+      "visibility": "PUBLIC",
+      "source": "graphql",
       "unknown": false
     },
     {
@@ -105,15 +105,15 @@
       "branch": "gh-pages",
       "commits": 1,
       "commitsCapped": false,
-      "stars": 511,
+      "stars": 512,
       "sizeKb": 1,
       "language": null,
       "languageColor": null,
       "pushedAt": "2024-03-07T11:37:27Z",
       "archived": false,
       "fork": false,
-      "visibility": "public",
-      "source": "rest",
+      "visibility": "PUBLIC",
+      "source": "graphql",
       "unknown": false
     }
   ]

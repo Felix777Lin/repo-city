@@ -21,7 +21,6 @@ query City($login: String!, $after: String) {
       name
       bio
       followers { totalCount }
-      publicRepos
     }
     ... on Organization {
       name
@@ -127,7 +126,6 @@ interface GraphqlResponse {
           bio?: string | null;
           description?: string | null;
           followers?: { totalCount: number };
-          publicRepos?: number;
           repositories: {
             totalCount: number;
             pageInfo: { hasNextPage: boolean; endCursor: string | null };
@@ -187,7 +185,7 @@ export async function fetchOwnerPage(  login: string,
     avatarUrl: owner.avatarUrl,
     bio: owner.bio ?? owner.description ?? null,
     followers: owner.followers?.totalCount ?? 0,
-    publicRepos: owner.publicRepos ?? owner.repositories.totalCount,
+    publicRepos: owner.repositories.totalCount,
   };
 
   const repos: RepoSeed[] = owner.repositories.nodes.map((node) => ({

@@ -5,7 +5,7 @@
 
 import { CityIndex, CityPayload, parseCityIndex, parseCityPayload } from "@/lib/contracts/city";
 
-const BASE = "/cities";
+const BASE = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/cities`;
 
 export class CityNotPreparedError extends Error {
   login: string;
