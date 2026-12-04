@@ -15,7 +15,7 @@ export default function Navigation() {
       <div className="bg-gray-900/95 backdrop-blur-md rounded-full border border-gray-700/50 shadow-2xl p-1 flex items-center gap-1">
         <button
           onClick={() => router.push("/")}
-          className={`px-6 py-2 rounded-full text-sm font-medium transition-all duration-200 cursor-pointer flex items-center gap-2 ${
+          className={`px-6 py-2 rounded-full text-sm font-medium transition-all duration-200 cursor-pointer flex items-center gap-2 whitespace-nowrap ${
             isHomePage
               ? "bg-gradient-to-r from-[#00ff88] to-[#3b82f6] text-gray-900"
               : "text-gray-400 hover:text-white hover:bg-gray-800/50"
@@ -26,7 +26,7 @@ export default function Navigation() {
         </button>
         <button
           onClick={() => router.push("/city")}
-          className={`px-6 py-2 rounded-full text-sm font-medium transition-all duration-200 cursor-pointer flex items-center gap-2 ${
+          className={`px-6 py-2 rounded-full text-sm font-medium transition-all duration-200 cursor-pointer flex items-center gap-2 whitespace-nowrap ${
             isCityPage
               ? "bg-gradient-to-r from-[#00ff88] to-[#3b82f6] text-gray-900"
               : "text-gray-400 hover:text-white hover:bg-gray-800/50"
