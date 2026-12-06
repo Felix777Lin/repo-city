@@ -1,13 +1,13 @@
 {
   "login": "Felix777Lin",
-  "generatedAt": "2026-12-05T11:51:31.543Z",
+  "generatedAt": "2026-12-06T11:48:31.990Z",
   "scope": "public",
   "stale": false,
   "partial": false,
   "seed": 4048285331,
   "stats": {
-    "repos": 1,
-    "commits": 18,
+    "repos": 3,
+    "commits": 89,
     "capped": 0,
     "unknown": 0
   },
@@ -17,9 +17,25 @@
     "avatarUrl": "https://avatars.githubusercontent.com/u/172200166?u=7bf778865184a6af0bd691c9ef37de884ed5d52e&v=4",
     "bio": null,
     "followers": 0,
-    "publicRepos": 2
+    "publicRepos": 4
   },
   "repos": [
+    {
+      "nameWithOwner": "Felix777Lin/AlgoDaily",
+      "branch": "main",
+      "commits": 57,
+      "commitsCapped": false,
+      "stars": 0,
+      "sizeKb": 335,
+      "language": "TypeScript",
+      "languageColor": "#3178c6",
+      "pushedAt": "2026-12-06T11:06:25Z",
+      "archived": false,
+      "fork": false,
+      "visibility": "PUBLIC",
+      "source": "graphql",
+      "unknown": false
+    },
     {
       "nameWithOwner": "Felix777Lin/AlgoVault",
       "branch": "master",
@@ -30,6 +46,22 @@
       "language": "JavaScript",
       "languageColor": "#f1e05a",
       "pushedAt": "2026-11-27T10:39:04Z",
+      "archived": false,
+      "fork": false,
+      "visibility": "PUBLIC",
+      "source": "graphql",
+      "unknown": false
+    },
+    {
+      "nameWithOwner": "Felix777Lin/Aigorithm-Contest",
+      "branch": "main",
+      "commits": 14,
+      "commitsCapped": false,
+      "stars": 0,
+      "sizeKb": 747,
+      "language": "C++",
+      "languageColor": "#f34b7d",
+      "pushedAt": "2026-12-06T06:42:20Z",
       "archived": false,
       "fork": false,
       "visibility": "PUBLIC",

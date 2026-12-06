@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T11:51:34.081Z",
+  "generatedAt": "2026-12-06T11:48:34.267Z",
   "cities": [
     {
       "login": "torvalds",
@@ -7,7 +7,16 @@
       "avatarUrl": "https://avatars.githubusercontent.com/u/1024025?v=4",
       "repos": 9,
       "commits": 201113,
-      "generatedAt": "2026-12-05T11:51:34.080Z",
+      "generatedAt": "2026-12-06T11:48:34.266Z",
+      "partial": false
+    },
+    {
+      "login": "Felix777Lin",
+      "name": null,
+      "avatarUrl": "https://avatars.githubusercontent.com/u/172200166?u=7bf778865184a6af0bd691c9ef37de884ed5d52e&v=4",
+      "repos": 3,
+      "commits": 89,
+      "generatedAt": "2026-12-06T11:48:31.990Z",
       "partial": false
     },
     {
@@ -16,16 +25,7 @@
       "avatarUrl": "https://avatars.githubusercontent.com/u/583231?u=a59fef2a493e2b67dd13754231daf220c82ba84d&v=4",
       "repos": 6,
       "commits": 18,
-      "generatedAt": "2026-12-05T11:51:32.119Z",
-      "partial": false
-    },
-    {
-      "login": "Felix777Lin",
-      "name": null,
-      "avatarUrl": "https://avatars.githubusercontent.com/u/172200166?u=7bf778865184a6af0bd691c9ef37de884ed5d52e&v=4",
-      "repos": 1,
-      "commits": 18,
-      "generatedAt": "2026-12-05T11:51:31.543Z",
+      "generatedAt": "2026-12-06T11:48:32.474Z",
       "partial": false
     }
   ]
