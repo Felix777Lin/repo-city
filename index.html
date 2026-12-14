@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- 不向任何外部站点泄露当前页面地址 -->
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta
+      name="description"
+      content="GitRepoCity：把一组 GitHub 仓库渲染成一座可交互的 3D 城市"
+    />
+    <title>GitRepoCity · GitHub 仓库 3D 城市</title>
+  </head>
+  <body>
+    <div id="viewport" class="viewport"></div>
+
+    <div id="empty-state" class="empty-state">
+      <div class="empty-card">
+        <h2>你的城市还没有楼</h2>
+        <p>
+          在左侧填入 GitHub Token，再添加 <code>owner/repo</code>，每个仓库会变成一栋楼。
+        </p>
+      </div>
+    </div>
+
+    <aside id="sidebar" class="sidebar">
+      <header class="sidebar-head">
+        <div>
+          <h1>GitRepoCity</h1>
+          <p id="repo-count">0 个仓库</p>
+        </div>
+        <button id="sidebar-close" class="icon-btn" type="button" title="收起面板">
+          ✕
+        </button>
+      </header>
+
+      <section class="panel">
+        <h2 class="panel-title">GitHub Token</h2>
+        <div class="field-row">
+          <input
+            id="token-input"
+            class="input"
+            type="password"
+            placeholder="ghp_... 或 github_pat_..."
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button id="token-save" class="btn" type="button">保存</button>
+        </div>
+        <div class="field-row">
+          <label class="field-label" for="token-mode">保存方式</label>
+          <select id="token-mode" class="input select">
+            <option value="session">仅本次会话（关掉标签页即失效）</option>
+            <option value="persistent">长期保存（localStorage）</option>
+          </select>
+        </div>
+        <div class="field-row">
+          <button id="token-clear" class="btn ghost" type="button">清除 Token</button>
+          <button id="clear-local" class="btn ghost" type="button">清空本机数据</button>
+          <a
+            class="link"
+            href="https://github.com/settings/tokens"
+            target="_blank"
+            rel="noopener noreferrer"
+            >去创建 Token</a
+          >
+        </div>
+        <p class="hint">
+          Token 只存在本机浏览器，仅发往 api.github.com，不经过任何第三方。只读公开仓库勾选
+          <code>public_repo</code> 即可。
+        </p>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">添加仓库</h2>
+        <textarea
+          id="repo-input"
+          class="textarea"
+          rows="3"
+          placeholder="owner/repo，每行一个&#10;也可以粘贴 https://github.com/owner/repo"
+        ></textarea>
+        <div class="field-row">
+          <button id="add-btn" class="btn primary" type="button">添加并拉取</button>
+          <button id="refresh-all" class="btn ghost" type="button">刷新全部</button>
+        </div>
+        <p id="status-line" class="status" role="status"></p>
+      </section>
+
+      <section class="panel panel-list">
+        <h2 class="panel-title">仓库列表</h2>
+        <ul id="repo-list" class="repo-list"></ul>
+        <p id="list-empty" class="hint">
+          列表为空。添加第一个仓库后，这里会出现刷新与删除按钮。
+        </p>
+      </section>
+    </aside>
+
+    <button id="sidebar-open" class="sidebar-open" type="button" title="打开面板">
+      ≡
+    </button>
+
+    <div id="tooltip" class="tooltip" hidden>
+      <div class="tooltip-title"></div>
+      <div class="tooltip-sub"></div>
+      <div class="tooltip-rows">
+        <div class="tooltip-row"><span>Commits</span><strong data-field="commits"></strong></div>
+        <div class="tooltip-row"><span>主语言</span><strong data-field="language"></strong></div>
+        <div class="tooltip-row"><span>最近推送</span><strong data-field="pushed"></strong></div>
+      </div>
+      <div class="tooltip-foot">点击打开 GitHub 仓库</div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

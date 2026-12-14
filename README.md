@@ -1,109 +1,168 @@
-<h1 align="center">🏙️ Repo City</h1>
+# GitRepoCity
 
-<p align="center">
-  <strong>把一个 GitHub 用户/组织的仓库组合，渲染成一座 3D 城市</strong>
-</p>
+把一组 GitHub 仓库渲染成一座可交互的 3D 城市：**一个仓库 = 一栋楼**，楼高代表 commit 数量，颜色代表主语言，窗户亮度代表最近的活跃度。
 
----
+纯前端静态项目，没有后端、没有定时任务、没有服务端 Token。运行时只做两件事：读 IndexedDB 缓存、按需请求 GitHub GraphQL。
 
-## 数据口径
+## 功能
 
-| 视觉通道 | 数据来源 | 规则 |
-|---|---|---|
-| 建筑高度 | 默认分支可达 commit 总数 | `log1p` 压缩，20 万 commit 封顶并标记 `capped` |
-| 建筑底面积 | 仓库大小 `diskUsage`（KB） | 按用户仓库 P95 归一化 |
-| 建筑颜色 | 主语言（GitHub linguist 颜色） | 无语言时用仓库名哈希生成稳定色相 |
-| 窗户亮度 | stars + 活跃度 | 只影响窗户，不影响高度 |
+- **批量录入**：支持 `owner/repo`、`https://github.com/owner/repo`、`owner/repo.git`，每行一个或用空格/逗号分隔
+- **GitHub GraphQL 批量拉取**：一次请求用别名查多个仓库（默认 40 个/次），减少请求数
+- **指标映射**：高度 = 默认分支 commit 总数；底面固定；颜色 = 主语言；窗户亮度 = `pushedAt` 距今时间
+- **实例化渲染**：整个城市只用 1 个 `InstancedMesh` 承载所有楼体（容量 1024），几百个仓库仍然只有个位数 draw call
+- **视觉风格**：浅色扁平 —— 近白渐变背景、圆角悬浮底板、哑光楼体、柔和投影、细密楼层纹理
+- **交互**：轨道控制器（旋转/缩放/平移）、悬浮提示、点击楼房打开 GitHub 仓库
+- **持久化**：Token 存 `localStorage`，仓库列表与指标存 `IndexedDB`（Dexie），刷新页面不丢
+- **管理**：新增、删除单个仓库，刷新单个 / 全部仓库
 
-- Fork 仓库不计入城市；Archived 仓库保留但灰显；空仓库（0 commit）不建楼。
-- 所有视觉参数由 `CityPayload` 确定性推导，没有 `Math.random()`。
-- 静态快照只包含公开仓库；私有仓库需用自己的 token 实时刷新（同一套渲染）。
+## 本地运行
 
-## 架构（纯前端优先）
-
-```
-浏览器
- ├─ 默认：GET /cities/<login>.json（同源静态快照，0 次 GitHub 请求）
- └─ 可选：localStorage 中的 token → 直连 api.github.com/graphql 实时刷新
-```
-
-- 没有 BFF、没有服务端缓存、没有服务端 token。
-- 快照由 GitHub Actions 或本地脚本预生成并提交到 `public/cities/`。
-- token 只保存在浏览器 localStorage，只发送到 `api.github.com`。
-
-## 快速开始
+要求 Node.js 18 以上（推荐 20/22）。
 
 ```bash
 npm install
 npm run dev
 ```
 
-打开 [http://localhost:3000](http://localhost:3000)，进入城市场景后选择已预生成的城市。
+打开终端里提示的地址（默认 http://localhost:5173）。
 
-## 生成城市快照
+首次使用：
+
+1. 在 [GitHub Settings → Tokens](https://github.com/settings/tokens) 创建一个 Token，只读公开仓库勾选 `public_repo` 即可
+2. 把 Token 粘贴到左侧面板点「保存」；保存方式可选「仅本次会话」（默认，关掉标签页即失效）或「长期保存（localStorage）」
+3. 在「添加仓库」里粘贴 `owner/repo`，点「添加并拉取」
+
+> GitHub GraphQL 接口必须鉴权，没有 Token 时无法拉取数据，页面会给出提示。
+
+## 构建与预览
 
 ```bash
-# 有 token：全量生成 scripts/cities.json 里的所有用户
-CITY_GITHUB_TOKEN=ghp_xxx npm run generate:cities
-
-# 无 token：匿名 REST（60 次/小时），默认每城最多 10 个仓库
-npm run generate:cities
-
-# 只生成一个用户
-npm run generate:city -- --login octocat --max-repos 10
+npm run build     # 产物在 dist/
+npm run preview   # 本地预览构建结果
 ```
 
-- 名单：`scripts/cities.json`
-- 产物：`public/cities/index.json` + `public/cities/<login>.json`（需提交进仓库）
-- CI：`.github/workflows/generate-cities.yml` 每天定时刷新；优先读取仓库 Secret `CITY_GITHUB_TOKEN`，没有则回退 `GITHUB_TOKEN`
-- 配置 `CITY_GITHUB_TOKEN` 时，同一用户两次生成之间会按 `pushedAt` 复用未变化的 commit 值（7 天），减少配额消耗。
+`dist/` 是纯静态文件，没有任何服务端依赖。
 
-## 可选：用自己的 token 实时刷新
+## 部署
 
-1. 在 [GitHub Settings → Tokens](https://github.com/settings/tokens) 创建 token：仅公开数据用 `public_repo`，含私有仓库用 `repo`。
-2. 在城市页左下角填入 token。
-3. 搜索任意 GitHub 用户名，或点击“刷新数据”。
+### GitHub Pages（自带工作流）
 
-100 个仓库以内只发 1 次 GraphQL 请求；token 不会写入 Cookie，也不会发送到 GitHub 之外的地址。
+仓库已包含 `.github/workflows/deploy-pages.yml`：
 
-## 限制
+1. 推送到 `master`（或 `main`）分支
+2. 仓库 Settings → Pages → Source 选择 **GitHub Actions**
+3. 等待 Actions 完成，访问 `https://<用户名>.github.io/<仓库名>/`
 
-- 没有 token 时，只能查看 `public/cities/index.json` 名单内已预生成的城市。
-- 匿名预生成受 GitHub 60 次/小时限制，适合小批量；全量名单请配置 token。
-- 静态快照的新鲜度取决于 Actions 的定时任务或本地重新生成。
+`vite.config.js` 里 `base: "./"` 使用相对路径，所以部署在任意子路径下都能正常加载资源。
+
+### Vercel
+
+- Framework Preset：`Vite`
+- Build Command：`npm run build`
+- Output Directory：`dist`
+
+### Cloudflare Pages
+
+- Build Command：`npm run build`
+- Build Output Directory：`dist`
+- 其余保持默认
+
+## 配置位置
+
+所有可调参数集中在 [`src/config.js`](src/config.js)，改完刷新页面即生效：
+
+| 分组 | 作用 | 关键项 |
+|---|---|---|
+| `github` | 接口地址、批量大小、缓存有效期 | `endpoint`、`batchSize`、`cacheTtlMs` |
+| `building` | 楼高与底面 | `footprint`（固定底面边长）、`heightMin/heightMax`、`commitCap`、`curveExponent`（高度曲线，越大层次越明显） |
+| `glow` | 窗户亮度 | `halfLifeDays`（半衰期天数）、`min/max`（最暗/最亮比例） |
+| `grid` | 棋盘排布 | `gap`（楼间距） |
+| `colors` | 配色 | `fallback`（无语言时的兜底调色板）、`windowLit`、`windowDim`、`desaturate`（降饱和）、`lighten`（提亮）、`fadeAmount`（旧仓库褪灰强度） |
+| `scene` | 光照与底板 | `skyColor`、`groundColor`、`lightDir`、`ambientIntensity`、`lightIntensity`、`shadow`（软阴影）、`platform`（圆角底板尺寸/厚度/圆角/颜色）、`gridColor`、`gridOpacity` |
+| `camera` | 相机与轨道控制 | `fov`、`distanceFactor`、`elevation`（机位高度，越大越俯视）、`maxPolarAngle` |
+
+主语言颜色直接使用 GitHub linguist 返回值（`primaryLanguage.color`），只有拿不到语言时才用 `colors.fallback` 按仓库 id 哈希取色。
+
+## 数据与缓存
+
+| 内容 | 位置 | 说明 |
+|---|---|---|
+| Token | `sessionStorage` 或 `localStorage`，键 `gitrepocity:token` | 由用户选择保存方式，只发给 `api.github.com` |
+| 仓库列表 + 指标 | IndexedDB `gitrepocity` / 表 `repos` | 主键 `owner/repo`（小写），字段含 `commits`、`pushedAt`、`language`、`fetchedAt` |
+| 缓存有效期 | `config.github.cacheTtlMs` | 默认 6 小时；启动时自动补拉过期数据，「刷新全部」始终强制拉取 |
+
+想清空本地数据：点侧栏「清空本机数据」按钮（同时清 Token 与缓存），或在浏览器控制台执行 `indexedDB.deleteDatabase("gitrepocity")`。
+
+## 隐私与安全
+
+**已经做了的**
+
+| 项 | 做法 |
+|---|---|
+| Token 只存本机 | 默认写入 `sessionStorage`（关标签页失效），可选 `localStorage`；切换/清除时同时清理两处 |
+| Token 只发往 GitHub | 请求地址来自 `config.github.endpoint` 常量，`credentials: "omit"`（不带 Cookie）、`referrerPolicy: "no-referrer"`（不泄露页面地址） |
+| 零第三方依赖请求 | 不引 CDN 字体、不引统计脚本、不引图标库，运行时只连 `api.github.com` |
+| CSP | 构建产物注入 `Content-Security-Policy`：`script-src 'self'`、`connect-src 'self' https://api.github.com`、`object-src 'none'`、`base-uri 'none'` |
+| XSS 面 | 所有动态内容（仓库名、语言、错误文案）一律用 `textContent` 写入，不用 `innerHTML`；语言颜色只接受 `#rrggbb`/`#rgb` |
+| GraphQL 注入 | `owner` / `name` 先过白名单正则再拼进查询，且只允许 GitHub 合法字符 |
+| 外部跳转 | 一律 `target="_blank"` + `rel="noopener noreferrer"`（点击楼房用 `window.open` 并带 `noopener`） |
+| Referrer | 页面级 `<meta name="referrer" content="no-referrer">` |
+| 数据可清除 | 「清空本机数据」一键删除 Token 与 IndexedDB 缓存 |
+
+**边界与限制（静态站点无法解决的）**
+
+- 纯前端网页无法防御浏览器扩展、被篡改的本地环境或物理访问者读取 `localStorage`；共享电脑上建议选「仅本次会话」并在用完点「清空本机数据」
+- CSP 通过 `<meta>` 下发，无法设置 `frame-ancestors` / `X-Frame-Options`；如需防点击劫持，请在托管平台配置响应头
+- 只读公开仓库时 Token 勾 `public_repo` 即可；不要用带 `repo`、`admin:org`、`delete_repo` 的高权限 Token 测试
+- Token 一旦泄露请立刻在 GitHub 上撤销，页面不做二次加密存储
 
 ## 目录结构
 
 ```
-repo-city/
-├── .github/workflows/generate-cities.yml  # 定时生成快照
-├── public/cities/                        # 预生成 JSON（index + 每城一份）
-├── scripts/
-│   ├── cities.json                       # 预生成名单
-│   └── generate-city.ts                  # 生成脚本（GraphQL / REST 兜底）
-├── src/
-│   ├── app/city/page.tsx                 # 城市页（静态快照 + 可选实时刷新）
-│   ├── components/city/                  # 3D 场景（单个 InstancedMesh，4 draw calls）
-│   ├── components/ui/                    # 搜索、详情、TokenPanel 等
-│   ├── features/city/
-│   │   ├── metrics.ts                    # commit→高度、size→底面、语言→颜色
-│   │   ├── layout.ts                     # 确定性布局
-│   │   ├── view-model.ts                 # CityPayload → BuildingData
-│   │   ├── static-source.ts              # 读 public/cities/*.json
-│   │   ├── live-source.ts                # 浏览器直连 GraphQL
-│   │   ├── token-store.ts                # localStorage token
-│   │   └── useCity.ts                    # 页面唯一数据 hook
-│   ├── lib/
-│   │   ├── contracts/city.ts             # CityPayload / RepoMetric / CityIndex
-│   │   ├── city/build-payload.ts         # 聚合、cap、排序、seed
-│   │   ├── github/city-query.ts          # GraphQL 查询与映射
-│   │   ├── github/rest.ts                # REST Link 兜底
-│   │   ├── github/limiter.ts             # 并发 / 退避 / 熔断
-│   │   └── languageColors.ts
-│   └── types/index.ts                    # BuildingData 视图模型
-└── public/
+.
+├── index.html                 # 页面骨架（侧栏、提示框、画布容器）
+├── vite.config.js             # base: "./"，产物 dist/
+├── public/favicon.svg
+└── src/
+    ├── main.js                # 入口：装配 store / 场景 / 侧栏
+    ├── config.js              # 指标映射、配色、网格、场景参数
+    ├── style.css
+    ├── data/
+    │   ├── db.js              # Dexie 表定义与读写
+    │   ├── github.js          # GraphQL 批量查询、错误分类
+    │   ├── repos.js           # 输入解析 + 仓库列表状态机（事件驱动）
+    │   └── token.js           # localStorage Token
+    ├── city/
+    │   ├── metrics.js         # commit→高度、pushedAt→亮度、语言→颜色
+    │   ├── layout.js          # 行优先棋盘网格
+    │   ├── model.js           # 仓库记录 → 楼房模型
+    │   ├── buildings.js       # InstancedMesh + 窗户 shader + 接触阴影
+    │   ├── ground.js          # 地面 shader
+    │   └── scene.js           # 渲染器、相机、控制器、拾取、渲染循环
+    └── ui/
+        ├── sidebar.js         # 侧栏（Token、录入、列表操作）
+        ├── tooltip.js         # 悬浮提示
+        └── format.js          # 数字 / 相对时间格式化
 ```
 
-## License
+## 指标口径
 
-MIT
+| 视觉通道 | 数据来源 | 规则 |
+|---|---|---|
+| 楼高 | `defaultBranchRef.target.history.totalCount` | 先 `log1p` 压缩、按城市内最大 commit 数归一化，再取 `curveExponent` 次幂放大差距；20 万 commit 封顶 |
+| 底面 | 固定 | `config.building.footprint`，不随仓库体量变化 |
+| 颜色 | `primaryLanguage.color` | 缺失时用 `colors.fallback` 按 id 哈希取色 |
+| 墙面质感 | — | 侧面按楼体尺寸生成细密窗格，暗窗形成楼层纹理 |
+| 活跃度 | `pushedAt` | 指数衰减：越新窗户亮灯比例越高、颜色越饱和；越旧越褪成灰（`glow.halfLifeDays`、`colors.fadeAmount`） |
+| 悬停高亮 | — | 鼠标悬浮的楼体颜色向白色插值 |
+
+## 限制与后续可选项
+
+- 需要 Token 才能拉数据（GitHub GraphQL 的硬性要求）
+- 私有仓库依赖 Token 自身权限，不做额外处理
+- 未实现（可按需追加）：分享链接携带仓库列表、楼房生长动画、按活跃度筛选、昼夜主题切换
+- 只在浏览器端使用 `fetch` 请求 GitHub；如果将来遇到 CORS 或配额问题，再考虑用轻量 Worker 做代理
+
+## 说明
+
+视觉风格参考 CodeCity 的氛围（窗户纹理、雾效、环境光、悬浮提示），但**没有引入其源码、CLI 或扫描器**，数据口径也不同：这里的数据来自 GitHub API，而不是本地 Git 扫描。
