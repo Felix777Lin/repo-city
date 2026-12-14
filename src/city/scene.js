@@ -14,6 +14,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { CONFIG } from "../config.js";
 import { BuildingField } from "./buildings.js";
+import { CommunityPlots } from "./plots.js";
 import { createGround } from "./ground.js";
 
 export class CityScene {
@@ -69,6 +70,9 @@ export class CityScene {
 
     this.field = new BuildingField();
     this.scene.add(this.field.group);
+
+    this.plots = new CommunityPlots();
+    this.scene.add(this.plots.mesh);
 
     this.ground = createGround();
     this.scene.add(this.ground.mesh);
@@ -204,9 +208,10 @@ export class CityScene {
     this.controls.update();
   }
 
-  /** 更新城市：楼房、底板尺寸、阴影范围，首次有数据时自动取景 */
-  setCity({ buildings, side }) {
+  /** 更新城市：社区地台、楼房、底板尺寸、阴影范围，首次有数据时自动取景 */
+  setCity({ buildings, side, communities = [] }) {
     this.field.update(buildings);
+    this.plots.update(communities);
     // 没有仓库时不显示空底板，避免画面里只剩一块漂浮的白色薄片
     this.ground.mesh.visible = buildings.length > 0;
     this.#applySceneScale(side);
@@ -240,6 +245,7 @@ export class CityScene {
     this.ambient.intensity = theme.ambientIntensity;
     this.sun.intensity = theme.lightIntensity;
     this.ground.setTheme(theme);
+    this.plots.setColor(theme.communityColor);
   }
 
   #render = () => {
@@ -263,6 +269,7 @@ export class CityScene {
     element.removeEventListener("pointerleave", this.handlePointerLeave);
     this.controls.dispose();
     this.field.dispose();
+    this.plots.dispose();
     this.ground.dispose();
     this.renderer.dispose();
     element.remove();

@@ -16,30 +16,49 @@ export const CONFIG = {
     requestTimeoutMs: 20000,
   },
 
-  /** 楼房本体：高度由 commit 数决定，底面固定 */
+  /** 楼房本体：高度由文件夹内文件数决定，底面按文件夹规模变化 */
   building: {
-    /** 实例化渲染的容量上限，超过后多余仓库不建楼 */
-    capacity: 1024,
-    /** 底面边长（世界单位，正方形），需求要求固定大小 */
+    /** 实例化渲染的容量上限，超过后多余楼体不建 */
+    capacity: 1400,
+    /** 取不到目录结构时的兜底底面边长 */
     footprint: 4.6,
     /** 楼高范围（世界单位） */
-    heightMin: 3,
-    heightMax: 58,
-    /** commit 数封顶，避免超大仓库把比例尺拉爆 */
-    commitCap: 200000,
-    /** 高度归一化的参考下限：commit 数小于它时仍按它计算，避免小仓库之间差异过大 */
-    referenceMin: 1000,
+    heightMin: 2.4,
+    heightMax: 52,
+    /** 文件数封顶，避免超大目录把比例尺拉爆 */
+    fileCap: 20000,
+    /** 高度归一化的参考下限：文件数小于它时仍按它计算，避免小目录差异过大 */
+    referenceMin: 40,
     /**
      * 高度曲线指数：先做 log1p 压缩，再取幂放大差距。
-     * 1.0 = 纯对数（差距最平缓），1.7 左右天际线层次更明显。
+     * 1.0 = 纯对数（差距最平缓），1.5 左右天际线层次更明显。
      */
-    curveExponent: 1.7,
+    curveExponent: 1.5,
     /** 生长动画时长（毫秒）：0 表示关闭动画 */
     growMs: 760,
-    /** 相邻楼房的起建间隔（毫秒），形成错落生长的观感 */
-    staggerMs: 18,
-    /** 错落延迟的上限（毫秒），仓库很多时避免最后一栋等太久 */
+    /** 相邻楼体的起建间隔（毫秒），形成错落生长的观感 */
+    staggerMs: 12,
+    /** 错落延迟的上限（毫秒），楼多时避免最后一个等太久 */
     staggerMaxMs: 480,
+  },
+
+  /** 社区：一个仓库一块用地，一级文件夹各一栋楼 */
+  community: {
+    /** 社区之间的街道宽度（世界单位） */
+    gap: 16,
+    /** 用地内部四周留白 */
+    padding: 2,
+    /** 用地边长范围 */
+    minSide: 14,
+    maxSide: 46,
+    /** 用地边长 = sqrt(文件数) × 该系数 */
+    sidePerFile: 1.2,
+    /** 社区内部楼体最小底面边长 */
+    minTower: 1.4,
+    /** 单栋楼最大占格比例，留出社区内部空隙 */
+    maxTowerRatio: 0.9,
+    /** 社区地台厚度与离地高度 */
+    plateThickness: 0.35,
   },
 
   /** 活跃度：由 pushedAt 距今时间决定，指数衰减 */
@@ -49,12 +68,6 @@ export const CONFIG = {
     /** 最暗 / 最亮比例，避免全部熄灭或全部点亮 */
     min: 0.08,
     max: 0.95,
-  },
-
-  /** 棋盘网格：楼房按行优先顺延排列 */
-  grid: {
-    /** 相邻楼体之间的间隙（世界单位），越大城市越松散 */
-    gap: 8,
   },
 
   /** 配色：主语言颜色优先用 GitHub linguist 返回值，这里只做兜底 */
@@ -103,7 +116,7 @@ export const CONFIG = {
     /** 城市下方的圆角悬浮底板 */
     platform: {
       /** 底板边长 = 城市边长 × 该系数（越大留白越多，接近参考图的比例） */
-      margin: 1.85,
+      margin: 1.45,
       thickness: 3.2,
       /** 圆角半径（世界单位） */
       radius: 8,
@@ -144,6 +157,7 @@ export const CONFIG = {
         ambientIntensity: 1.7,
         lightIntensity: 2.4,
         platformColor: "#fbfcfe",
+        communityColor: "#e2eaf5",
         gridColor: "#c3cede",
         dropShadowOpacity: 0.22,
         windowLit: "#ffffff",
@@ -159,6 +173,7 @@ export const CONFIG = {
         ambientIntensity: 0.95,
         lightIntensity: 0.85,
         platformColor: "#232e46",
+        communityColor: "#1b2438",
         gridColor: "#3d4c6b",
         dropShadowOpacity: 0.4,
         windowLit: "#ffe7b3",

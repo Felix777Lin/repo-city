@@ -2,8 +2,8 @@
  * 指标 → 视觉通道的映射（纯函数）
  *
  * 规则固定：
- *   楼高   = 默认分支 commit 总数（对数压缩）
- *   底面   = 固定大小（见 config.building.footprint）
+ *   楼高   = 文件夹内文件数（对数压缩）
+ *   底面   = 文件夹规模（在社区用地内按方阵分配）
  *   颜色   = 主语言（GitHub linguist 颜色，缺失时按 id 哈希兜底）
  *   亮度   = pushedAt 距今时间，指数衰减
  * 同一份数据必须得到同一座城市，这里不允许出现随机数。
@@ -32,15 +32,15 @@ function hashUnit(input) {
 }
 
 /**
- * commit 数 → 楼高（世界单位）
- * 对数压缩避免大仓库独占天际线；reference 取当前城市里的最大 commit 数。
+ * 文件数 → 楼高（世界单位）
+ * 对数压缩避免超大目录独占天际线；reference 取当前城市里的最大文件数。
  */
-export function heightFromCommits(commits, reference) {
-  const { heightMin, heightMax, commitCap, referenceMin, curveExponent } = CONFIG.building;
-  const safeCommits = Number.isFinite(commits) ? Math.max(0, commits) : 0;
-  if (safeCommits === 0) return heightMin;
+export function heightFromFiles(files, reference) {
+  const { heightMin, heightMax, fileCap, referenceMin, curveExponent } = CONFIG.building;
+  const safeFiles = Number.isFinite(files) ? Math.max(0, files) : 0;
+  if (safeFiles === 0) return heightMin;
 
-  const capped = Math.min(safeCommits, commitCap);
+  const capped = Math.min(safeFiles, fileCap);
   const referenceValue = Math.max(reference, referenceMin);
   const logRatio = clamp(Math.log1p(capped) / Math.log1p(referenceValue), 0, 1);
   const ratio = Math.pow(logRatio, curveExponent);

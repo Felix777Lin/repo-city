@@ -27,6 +27,7 @@ const REPO_FIELDS = `
   isArchived
   primaryLanguage { name color }
   defaultBranchRef {
+    name
     target {
       ... on Commit {
         history(first: 1) { totalCount }
@@ -66,6 +67,7 @@ function toMetric(entry, node) {
   return {
     id: entry.id,
     nameWithOwner: node.nameWithOwner ?? `${entry.owner}/${entry.name}`,
+    branch: node.defaultBranchRef?.name ?? null,
     commits: Number.isFinite(commitCount) ? commitCount : 0,
     pushedAt: node.pushedAt ?? null,
     language: node.primaryLanguage?.name ?? null,
@@ -162,4 +164,96 @@ export async function fetchRepoBatch(entries, token) {
   }
 
   return { metrics, errors };
+}
+
+const TREE_ENDPOINT = "https://api.github.com/repos";
+
+const headersFor = (token) => ({
+  Accept: "application/vnd.github+json",
+  Authorization: `Bearer ${token}`,
+  "User-Agent": "gitrepocity",
+  "X-GitHub-Api-Version": "2022-11-28",
+});
+
+/**
+ * 拉取一个仓库的完整文件树，并按一级目录汇总。
+ * 一次请求拿到全部路径，比逐个目录查询省下大量配额。
+ */
+async function fetchTreeSummary(entry, token) {
+  const branch = entry.branch;
+  if (!branch) return { folders: [], rootFiles: 0, truncated: false };
+
+  const url = `${TREE_ENDPOINT}/${encodeURIComponent(entry.owner)}/${encodeURIComponent(
+    entry.name
+  )}/git/trees/${encodeURIComponent(branch)}?recursive=1`;
+  const response = await fetch(url, {
+    headers: headersFor(token),
+    signal: AbortSignal.timeout(CONFIG.github.requestTimeoutMs),
+    cache: "no-store",
+    credentials: "omit",
+    referrerPolicy: "no-referrer",
+  });
+
+  // 空仓库（没有任何提交）会返回 404/409，视作没有目录结构
+  if (response.status === 404 || response.status === 409) {
+    return { folders: [], rootFiles: 0, truncated: false };
+  }
+  if (response.status === 401) throw new GitHubAuthError();
+  if (!response.ok) {
+    throw new Error(`读取仓库结构失败（HTTP ${response.status}）`);
+  }
+
+  const body = await response.json();
+  const counters = new Map();
+  let rootFiles = 0;
+
+  for (const item of body.tree ?? []) {
+    if (item.type !== "blob") continue;
+    const slash = item.path.indexOf("/");
+    if (slash === -1) {
+      rootFiles += 1;
+      continue;
+    }
+    const name = item.path.slice(0, slash);
+    counters.set(name, (counters.get(name) ?? 0) + 1);
+  }
+
+  const folders = Array.from(counters, ([name, files]) => ({ name, files })).sort(
+    (a, b) => b.files - a.files
+  );
+
+  return { folders, rootFiles, truncated: Boolean(body.truncated) };
+}
+
+/**
+ * 并发拉取多个仓库的目录结构
+ * @param {{id: string, owner: string, name: string, branch: string|null}[]} entries
+ * @param {string} token
+ * @param {number} concurrency 同时进行的请求数
+ * @returns {Promise<{summaries: Map<string, object>, errors: Map<string, string>}>}
+ */
+export async function fetchFolderSummaries(entries, token, concurrency = 4) {
+  const summaries = new Map();
+  const errors = new Map();
+  let cursor = 0;
+
+  async function worker() {
+    while (cursor < entries.length) {
+      const entry = entries[cursor];
+      cursor += 1;
+      try {
+        summaries.set(entry.id, await fetchTreeSummary(entry, token));
+      } catch (error) {
+        errors.set(entry.id, error instanceof Error ? error.message : "读取目录失败");
+      }
+    }
+  }
+
+  const workers = Array.from(
+    { length: Math.min(concurrency, entries.length) },
+    () => worker()
+  );
+  await Promise.all(workers);
+
+  return { summaries, errors };
 }

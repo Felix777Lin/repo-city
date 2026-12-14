@@ -226,8 +226,9 @@ export class BuildingField {
       if (building.dataMissing) color.multiplyScalar(0.72);
       this.baseColors.push(color);
 
-      this.dims.array[index * 3] = footprint;
-      this.dims.array[index * 3 + 2] = footprint;
+      const size = building.size ?? footprint;
+      this.dims.array[index * 3] = size;
+      this.dims.array[index * 3 + 2] = size;
       litArray[index] = building.dataMissing ? 0 : building.lit;
       seedArray[index] = building.seed;
 
@@ -256,11 +257,11 @@ export class BuildingField {
   #writeInstance(index, height) {
     const building = this.buildings[index];
     if (!building) return;
-    const footprint = CONFIG.building.footprint;
+    const size = building.size ?? CONFIG.building.footprint;
     const safeHeight = Math.max(0.001, height);
 
     this.dummy.position.set(building.x, safeHeight / 2, building.z);
-    this.dummy.scale.set(footprint, safeHeight, footprint);
+    this.dummy.scale.set(size, safeHeight, size);
     this.dummy.updateMatrix();
     this.mesh.setMatrixAt(index, this.dummy.matrix);
 

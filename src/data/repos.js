@@ -7,7 +7,7 @@
 
 import { CONFIG } from "../config.js";
 import { clearRepos, loadRepos, removeRepo, saveRepo, saveRepos } from "./db.js";
-import { GitHubAuthError, fetchRepoBatch } from "./github.js";
+import { GitHubAuthError, fetchFolderSummaries, fetchRepoBatch } from "./github.js";
 import { getToken } from "./token.js";
 
 const OWNER_PATTERN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
@@ -110,10 +110,16 @@ export class RepoStore extends EventTarget {
         addedAt: Date.now(),
         fetchedAt: null,
         commits: null,
+        branch: null,
         pushedAt: null,
         language: null,
         languageColor: null,
         archived: false,
+        /** 一级文件夹汇总：[{ name, files }]，由文件树聚合而来 */
+        folders: [],
+        rootFiles: 0,
+        treeFetchedAt: null,
+        treeTruncated: false,
         status: "idle",
         error: null,
       };
@@ -141,9 +147,9 @@ export class RepoStore extends EventTarget {
     this.#emit();
   }
 
-  /** 缓存是否过期 */
+  /** 缓存是否过期：指标与目录结构任一缺失或过期都要重拉 */
   isStale(record) {
-    if (!record.fetchedAt) return true;
+    if (!record.fetchedAt || !record.treeFetchedAt) return true;
     return Date.now() - record.fetchedAt > CONFIG.github.cacheTtlMs;
   }
 
@@ -196,6 +202,36 @@ export class RepoStore extends EventTarget {
       });
 
       await saveRepos(writes);
+
+      // 目录结构另用 REST 请求补：失败只影响该仓库的社区形态，不标记仓库错误
+      const treeEntries = targets
+        .map((id) => this.#repos.get(id))
+        .filter((record) => record && record.treeFetchedAt == null && record.branch)
+        .map((record) => ({
+          id: record.id,
+          owner: record.owner,
+          name: record.name,
+          branch: record.branch,
+        }));
+
+      if (treeEntries.length > 0) {
+        const { summaries } = await fetchFolderSummaries(treeEntries, token);
+        const treeWrites = [];
+        summaries.forEach((summary, id) => {
+          const previous = this.#repos.get(id);
+          if (!previous) return;
+          const next = {
+            ...previous,
+            folders: summary.folders,
+            rootFiles: summary.rootFiles,
+            treeTruncated: summary.truncated,
+            treeFetchedAt: Date.now(),
+          };
+          this.#repos.set(id, next);
+          treeWrites.push(next);
+        });
+        if (treeWrites.length > 0) await saveRepos(treeWrites);
+      }
     } catch (error) {
       const message = error instanceof Error ? error.message : "拉取失败";
       for (const id of targets) {

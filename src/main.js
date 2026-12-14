@@ -39,7 +39,11 @@ async function main() {
     },
     onSelect: (building) => {
       if (!building) return;
-      window.open(`https://github.com/${building.id}`, "_blank", "noopener,noreferrer");
+      window.open(
+        building.url ?? `https://github.com/${building.repoId}`,
+        "_blank",
+        "noopener,noreferrer"
+      );
     },
   });
 
@@ -107,8 +111,8 @@ async function main() {
 
   function syncCity() {
     const { visible, hidden } = filterRepos(store.list);
-    const { buildings, side } = buildCity(visible);
-    scene.setCity({ buildings, side });
+    const { buildings, side, communities } = buildCity(visible);
+    scene.setCity({ buildings, side, communities });
     // 有仓库但被筛选隐藏时也要收起空态，否则会显示「还没有楼」的误导文案
     emptyState.classList.toggle("hidden", store.size > 0);
 

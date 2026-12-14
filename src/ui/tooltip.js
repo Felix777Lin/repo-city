@@ -9,6 +9,7 @@ import { formatDate, formatNumber, formatRelativeTime } from "./format.js";
 export function createTooltip(element) {
   const title = element.querySelector(".tooltip-title");
   const subtitle = element.querySelector(".tooltip-sub");
+  const files = element.querySelector('[data-field="files"]');
   const commits = element.querySelector('[data-field="commits"]');
   const language = element.querySelector('[data-field="language"]');
   const pushed = element.querySelector('[data-field="pushed"]');
@@ -38,8 +39,11 @@ export function createTooltip(element) {
     title.textContent = building.name;
     subtitle.textContent = building.dataMissing
       ? "尚未取到数据 · 点击可打开仓库"
-      : [building.language ?? "未标注语言", building.id].join(" · ");
+      : building.treeMissing
+        ? `${building.repoName} · 未取到目录结构`
+        : [building.repoName, building.language ?? "未标注语言"].join(" · ");
 
+    files.textContent = Number.isFinite(building.files) ? formatNumber(building.files) : "—";
     commits.textContent = building.dataMissing ? "—" : formatNumber(building.commits ?? 0);
     language.textContent = building.language ?? "未标注";
     pushed.textContent = building.pushedAt
