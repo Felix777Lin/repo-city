@@ -4,6 +4,8 @@
 
 纯前端静态项目，没有后端、没有定时任务、没有服务端 Token。运行时只做两件事：读 IndexedDB 缓存、按需请求 GitHub GraphQL。
 
+在线地址：https://felix777lin.github.io/repo-city/
+
 ## 功能
 
 - **批量录入**：支持 `owner/repo`、`https://github.com/owner/repo`、`owner/repo.git`，每行一个或用空格/逗号分隔
@@ -55,7 +57,7 @@ npm run preview   # 本地预览构建结果
 
 1. 推送到 `master`（或 `main`）分支
 2. 仓库 Settings → Pages → Source 选择 **GitHub Actions**
-3. 等待 Actions 完成，访问 `https://<用户名>.github.io/<仓库名>/`
+3. 等待 Actions 完成，访问 https://felix777lin.github.io/repo-city/
 
 `vite.config.js` 里 `base: "./"` 使用相对路径，所以部署在任意子路径下都能正常加载资源。
 
@@ -83,7 +85,7 @@ npm run preview   # 本地预览构建结果
 | `grid` | 棋盘排布 | `gap`（楼间距） |
 | `colors` | 配色 | `fallback`（无语言时的兜底调色板）、`windowLit`、`windowDim`、`desaturate`（降饱和）、`lighten`（提亮）、`fadeAmount`（旧仓库褪灰强度） |
 | `scene` | 光照与底板 | `skyColor`、`groundColor`、`lightDir`、`ambientIntensity`、`lightIntensity`、`shadow`（软阴影）、`platform`（圆角底板尺寸/厚度/圆角/颜色）、`gridColor`、`gridOpacity` |
-| `camera` | 相机与轨道控制 | `fov`、`distanceFactor`、`elevation`（机位高度，越大越俯视）、`maxPolarAngle` |
+| `camera` | 相机与轨道控制 | `fov`、`elevation`（机位高度，越大越俯视）、`min/maxDistanceFactor`、`maxPolarAngle` |
 | `themes` | 白天 / 夜晚两套场景配色 | `day`、`night` 各自的 `skyColor`、`groundColor`、`ambientIntensity`、`lightIntensity`、`platformColor`、`gridColor`、`windowLit`、`windowDim`、`fadeAmount` |
 
 主语言颜色直接使用 GitHub linguist 返回值（`primaryLanguage.color`），只有拿不到语言时才用 `colors.fallback` 按仓库 id 哈希取色。
@@ -166,6 +168,7 @@ npm run preview   # 本地预览构建结果
 
 ## 限制与后续可选项
 
+- 只面向桌面浏览器（建议窗口宽度 1024px 以上），不做移动端适配
 - 需要 Token 才能拉数据（GitHub GraphQL 的硬性要求）
 - 私有仓库依赖 Token 自身权限，不做额外处理
 - 未实现（可按需追加）：按语言 / 星标筛选、点击楼房聚焦下钻、城市截图导出

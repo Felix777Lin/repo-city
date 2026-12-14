@@ -220,6 +220,4 @@ export function createSidebar({ store }) {
 
   store.addEventListener("change", render);
   render();
-
-  return { refresh, render };
 }

@@ -69,7 +69,3 @@ export function clearToken() {
     }
   }
 }
-
-export function hasToken() {
-  return getToken() !== null;
-}

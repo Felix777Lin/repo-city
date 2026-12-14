@@ -73,10 +73,6 @@ export class RepoStore extends EventTarget {
     return this.#repos.size;
   }
 
-  get(id) {
-    return this.#repos.get(id) ?? null;
-  }
-
   #emit() {
     this.dispatchEvent(new Event("change"));
   }
@@ -114,15 +110,10 @@ export class RepoStore extends EventTarget {
         addedAt: Date.now(),
         fetchedAt: null,
         commits: null,
-        branch: null,
         pushedAt: null,
         language: null,
         languageColor: null,
-        stars: 0,
-        sizeKb: 0,
         archived: false,
-        fork: false,
-        isPrivate: false,
         status: "idle",
         error: null,
       };

@@ -121,8 +121,6 @@ export const CONFIG = {
     fov: 46,
     near: 0.5,
     far: 8000,
-    /** 初始视角距离 = 城市边长 × 该系数 */
-    distanceFactor: 1.45,
     minDistanceFactor: 0.12,
     maxDistanceFactor: 4,
     /** 机位高度系数：越大越接近俯视 */
@@ -140,7 +138,6 @@ export const CONFIG = {
   themes: {
     day: {
       key: "day",
-      label: "白天",
       scene: {
         skyColor: "#ffffff",
         groundColor: "#cdd6e2",
@@ -156,7 +153,6 @@ export const CONFIG = {
     },
     night: {
       key: "night",
-      label: "夜晚",
       scene: {
         skyColor: "#55658a",
         groundColor: "#141c2c",

@@ -14,7 +14,7 @@ export class GitHubAuthError extends Error {
   }
 }
 
-export class GitHubRateLimitError extends Error {
+class GitHubRateLimitError extends Error {
   constructor(message = "GitHub API 触发限流，请稍后重试") {
     super(message);
     this.name = "GitHubRateLimitError";
@@ -24,14 +24,9 @@ export class GitHubRateLimitError extends Error {
 const REPO_FIELDS = `
   nameWithOwner
   pushedAt
-  stargazerCount
-  diskUsage
   isArchived
-  isFork
-  isPrivate
   primaryLanguage { name color }
   defaultBranchRef {
-    name
     target {
       ... on Commit {
         history(first: 1) { totalCount }
@@ -67,21 +62,15 @@ function chunk(items, size) {
 }
 
 function toMetric(entry, node) {
-  const branchRef = node.defaultBranchRef ?? null;
-  const commitCount = branchRef?.target?.history?.totalCount;
+  const commitCount = node.defaultBranchRef?.target?.history?.totalCount;
   return {
     id: entry.id,
     nameWithOwner: node.nameWithOwner ?? `${entry.owner}/${entry.name}`,
-    branch: branchRef?.name ?? null,
     commits: Number.isFinite(commitCount) ? commitCount : 0,
     pushedAt: node.pushedAt ?? null,
     language: node.primaryLanguage?.name ?? null,
     languageColor: node.primaryLanguage?.color ?? null,
-    stars: node.stargazerCount ?? 0,
-    sizeKb: node.diskUsage ?? 0,
     archived: Boolean(node.isArchived),
-    fork: Boolean(node.isFork),
-    isPrivate: Boolean(node.isPrivate),
     fetchedAt: Date.now(),
   };
 }

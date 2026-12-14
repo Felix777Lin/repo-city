@@ -32,7 +32,6 @@ export class CityScene {
     this.renderer.setClearColor(0xffffff, 0);
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    this.renderer.domElement.style.touchAction = "none";
     container.appendChild(this.renderer.domElement);
 
     this.scene = new THREE.Scene();
@@ -78,7 +77,6 @@ export class CityScene {
     this.pointer = new THREE.Vector2();
     this.hoveredId = null;
     this.pendingPick = false;
-    this.lastClient = { x: 0, y: 0 };
     this.pressInfo = null;
     this.framed = false;
     this.framedSide = 0;
@@ -93,7 +91,6 @@ export class CityScene {
 
     this.handlePointerMove = (event) => {
       const rect = element.getBoundingClientRect();
-      this.lastClient = { x: event.clientX, y: event.clientY };
       this.pointer.set(
         ((event.clientX - rect.left) / rect.width) * 2 - 1,
         -((event.clientY - rect.top) / rect.height) * 2 + 1

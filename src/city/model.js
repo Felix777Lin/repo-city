@@ -16,7 +16,7 @@ import {
 
 /**
  * @param {object[]} repos 仓库记录（含 commits / pushedAt / language 等）
- * @returns {{buildings: object[], side: number, cols: number, rows: number}}
+ * @returns {{buildings: object[], side: number}}
  */
 export function buildCity(repos) {
   const usable = repos.slice(0, CONFIG.building.capacity);
@@ -24,7 +24,7 @@ export function buildCity(repos) {
     (max, record) => Math.max(max, Number.isFinite(record.commits) ? record.commits : 0),
     0
   );
-  const { positions, cols, rows, side } = computeGridPositions(usable.length);
+  const { positions, side } = computeGridPositions(usable.length);
   const now = Date.now();
 
   const buildings = usable.map((record, index) => {
@@ -34,9 +34,7 @@ export function buildCity(repos) {
       name: record.nameWithOwner ?? `${record.owner}/${record.name}`,
       commits: Number.isFinite(record.commits) ? record.commits : null,
       language: record.language ?? null,
-      languageColor: record.languageColor ?? null,
       pushedAt: record.pushedAt ?? null,
-      stars: record.stars ?? 0,
       height: heightFromCommits(record.commits, reference),
       color: colorForRepo(record),
       lit: litFromPushedAt(record.pushedAt, now),
@@ -47,5 +45,5 @@ export function buildCity(repos) {
     };
   });
 
-  return { buildings, side, cols, rows };
+  return { buildings, side };
 }

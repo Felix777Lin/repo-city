@@ -11,7 +11,7 @@
 
 import Dexie from "dexie";
 
-export const db = new Dexie("gitrepocity");
+const db = new Dexie("gitrepocity");
 
 db.version(1).stores({
   repos: "&id, addedAt, pushedAt, language",

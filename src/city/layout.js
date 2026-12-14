@@ -30,5 +30,5 @@ export function computeGridPositions(count) {
     });
   }
 
-  return { positions, cols, rows, side };
+  return { positions, side };
 }

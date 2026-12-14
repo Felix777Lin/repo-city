@@ -568,32 +568,6 @@ body {
   display: inline-flex;
 }
 
-/* ---------- 窄屏 ---------- */
-
-@media (max-width: 720px) {
-  .sidebar {
-    top: 12px;
-    left: 12px;
-    right: 12px;
-    bottom: auto;
-    width: auto;
-    max-height: calc(100vh - 24px);
-  }
-
-  .sidebar.collapsed {
-    transform: translateY(-112%);
-  }
-
-  .sidebar-open {
-    top: 12px;
-    left: 12px;
-  }
-
-  .empty-state {
-    padding-bottom: 40vh;
-  }
-}
-
 /* ---------- 夜晚主题 ---------- */
 
 :root[data-theme="night"] {

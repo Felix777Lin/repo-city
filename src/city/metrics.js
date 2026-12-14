@@ -11,12 +11,13 @@
 
 import { CONFIG } from "../config.js";
 
-export function clamp(value, min, max) {
+/** 数值夹在 [min, max] 区间内 */
+function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
 }
 
 /** FNV-1a 32 位哈希，用于稳定种子与兜底配色 */
-export function hash32(input) {
+function hash32(input) {
   let hash = 2166136261 >>> 0;
   const text = String(input);
   for (let index = 0; index < text.length; index += 1) {
@@ -26,7 +27,7 @@ export function hash32(input) {
   return hash >>> 0;
 }
 
-export function hashUnit(input) {
+function hashUnit(input) {
   return hash32(input) / 0xffffffff;
 }
 
