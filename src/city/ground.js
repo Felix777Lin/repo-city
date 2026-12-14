@@ -125,6 +125,13 @@ export function createGround() {
     dropShadow.position.y = -thickness - 1.4;
   }
 
+  /** 切换主题：只改颜色与投影浓度，几何不动 */
+  function setTheme(theme) {
+    plateMaterial.color.set(theme.platformColor);
+    gridUniforms.uColor.value.set(theme.gridColor);
+    shadowMaterial.opacity = theme.dropShadowOpacity ?? CONFIG.scene.dropShadowOpacity;
+  }
+
   function dispose() {
     plate.geometry.dispose();
     plateMaterial.dispose();
@@ -135,5 +142,5 @@ export function createGround() {
     shadowTexture.dispose();
   }
 
-  return { mesh: group, setSpan, dispose };
+  return { mesh: group, setSpan, setTheme, dispose };
 }

@@ -11,7 +11,11 @@
 - **指标映射**：高度 = 默认分支 commit 总数；底面固定；颜色 = 主语言；窗户亮度 = `pushedAt` 距今时间
 - **实例化渲染**：整个城市只用 1 个 `InstancedMesh` 承载所有楼体（容量 1024），几百个仓库仍然只有个位数 draw call
 - **视觉风格**：浅色扁平 —— 近白渐变背景、圆角悬浮底板、哑光楼体、柔和投影、细密楼层纹理
+- **昼夜主题**：顶栏一键切换白天 / 夜晚，只改界面配色、光照与窗光，不重建场景、不加载额外资源，选择记在 `localStorage`
+- **活跃度筛选**：按 `pushedAt` 只显示最近 30 / 90 / 365 天推送过的楼，隐藏数量显示在列表上方（筛选只影响 3D 城市，侧栏仍保留全部仓库便于恢复）
+- **生长动画**：新增或变高的楼从当前高度长到目标高度，按加入顺序错落起步
 - **交互**：轨道控制器（旋转/缩放/平移）、悬浮提示、点击楼房打开 GitHub 仓库
+- **URL 分享**：链接形如 `?repos=owner/repo,owner2/repo2`，打开即还原整座城市；列表变化会自动同步回地址栏
 - **持久化**：Token 存 `localStorage`，仓库列表与指标存 `IndexedDB`（Dexie），刷新页面不丢
 - **管理**：新增、删除单个仓库，刷新单个 / 全部仓库
 
@@ -80,6 +84,7 @@ npm run preview   # 本地预览构建结果
 | `colors` | 配色 | `fallback`（无语言时的兜底调色板）、`windowLit`、`windowDim`、`desaturate`（降饱和）、`lighten`（提亮）、`fadeAmount`（旧仓库褪灰强度） |
 | `scene` | 光照与底板 | `skyColor`、`groundColor`、`lightDir`、`ambientIntensity`、`lightIntensity`、`shadow`（软阴影）、`platform`（圆角底板尺寸/厚度/圆角/颜色）、`gridColor`、`gridOpacity` |
 | `camera` | 相机与轨道控制 | `fov`、`distanceFactor`、`elevation`（机位高度，越大越俯视）、`maxPolarAngle` |
+| `themes` | 白天 / 夜晚两套场景配色 | `day`、`night` 各自的 `skyColor`、`groundColor`、`ambientIntensity`、`lightIntensity`、`platformColor`、`gridColor`、`windowLit`、`windowDim`、`fadeAmount` |
 
 主语言颜色直接使用 GitHub linguist 返回值（`primaryLanguage.color`），只有拿不到语言时才用 `colors.fallback` 按仓库 id 哈希取色。
 
@@ -88,6 +93,7 @@ npm run preview   # 本地预览构建结果
 | 内容 | 位置 | 说明 |
 |---|---|---|
 | Token | `sessionStorage` 或 `localStorage`，键 `gitrepocity:token` | 由用户选择保存方式，只发给 `api.github.com` |
+| 界面偏好 | `localStorage`，键 `gitrepocity:theme`、`gitrepocity:activity-filter` | 记录昼夜主题与活跃度筛选，只存偏好，不含仓库数据 |
 | 仓库列表 + 指标 | IndexedDB `gitrepocity` / 表 `repos` | 主键 `owner/repo`（小写），字段含 `commits`、`pushedAt`、`language`、`fetchedAt` |
 | 缓存有效期 | `config.github.cacheTtlMs` | 默认 6 小时；启动时自动补拉过期数据，「刷新全部」始终强制拉取 |
 
@@ -124,13 +130,15 @@ npm run preview   # 本地预览构建结果
 ├── vite.config.js             # base: "./"，产物 dist/
 ├── public/favicon.svg
 └── src/
-    ├── main.js                # 入口：装配 store / 场景 / 侧栏
-    ├── config.js              # 指标映射、配色、网格、场景参数
+    ├── main.js                # 入口：装配 store / 场景 / 主题 / 筛选 / 侧栏
+    ├── config.js              # 指标映射、配色、网格、场景参数、昼夜主题
+    ├── theme.js               # 白天 / 夜晚主题的读取、切换与应用
     ├── style.css
     ├── data/
     │   ├── db.js              # Dexie 表定义与读写
     │   ├── github.js          # GraphQL 批量查询、错误分类
     │   ├── repos.js           # 输入解析 + 仓库列表状态机（事件驱动）
+    │   ├── share.js           # 分享链接的解析与写回
     │   └── token.js           # localStorage Token
     ├── city/
     │   ├── metrics.js         # commit→高度、pushedAt→亮度、语言→颜色
@@ -160,7 +168,7 @@ npm run preview   # 本地预览构建结果
 
 - 需要 Token 才能拉数据（GitHub GraphQL 的硬性要求）
 - 私有仓库依赖 Token 自身权限，不做额外处理
-- 未实现（可按需追加）：分享链接携带仓库列表、楼房生长动画、按活跃度筛选、昼夜主题切换
+- 未实现（可按需追加）：按语言 / 星标筛选、点击楼房聚焦下钻、城市截图导出
 - 只在浏览器端使用 `fetch` 请求 GitHub；如果将来遇到 CORS 或配额问题，再考虑用轻量 Worker 做代理
 
 ## 说明

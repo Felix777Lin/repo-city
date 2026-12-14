@@ -123,6 +123,18 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.head-actions {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.theme-toggle {
+  padding: 5px 9px;
+  font-size: 11.5px;
+  line-height: 1.2;
+}
+
 .panel {
   padding: 12px;
   background: var(--panel-soft);
@@ -580,4 +592,83 @@ body {
   .empty-state {
     padding-bottom: 40vh;
   }
+}
+
+/* ---------- 夜晚主题 ---------- */
+
+:root[data-theme="night"] {
+  /* 让原生 select 下拉、滚动条等也跟着变深 */
+  color-scheme: dark;
+  --bg-top: #0d1420;
+  --bg-bottom: #172136;
+  --panel: rgba(19, 27, 42, 0.9);
+  --panel-soft: rgba(24, 33, 50, 0.92);
+  --border: rgba(148, 163, 184, 0.16);
+  --border-strong: rgba(148, 163, 184, 0.3);
+  --text: #e5ecf6;
+  --muted: #94a3b8;
+  --accent: #2dd4bf;
+  --accent-2: #60a5fa;
+  --shadow: 0 20px 44px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+:root[data-theme="night"] .input,
+:root[data-theme="night"] .textarea,
+:root[data-theme="night"] .select,
+:root[data-theme="night"] .btn {
+  color: var(--text);
+  background: rgba(13, 20, 32, 0.85);
+}
+
+:root[data-theme="night"] .input::placeholder,
+:root[data-theme="night"] .textarea::placeholder {
+  color: rgba(148, 163, 184, 0.55);
+}
+
+:root[data-theme="night"] .btn:hover {
+  background: rgba(51, 65, 85, 0.85);
+  border-color: var(--border-strong);
+}
+
+:root[data-theme="night"] .btn.ghost {
+  background: transparent;
+}
+
+:root[data-theme="night"] .btn.ghost:hover {
+  background: rgba(51, 65, 85, 0.7);
+}
+
+:root[data-theme="night"] .btn.primary {
+  color: #ffffff;
+  background: linear-gradient(100deg, var(--accent), var(--accent-2));
+  border-color: transparent;
+}
+
+:root[data-theme="night"] .repo-item:hover,
+:root[data-theme="night"] .icon-btn:hover {
+  background: rgba(148, 163, 184, 0.12);
+}
+
+:root[data-theme="night"] .hint code,
+:root[data-theme="night"] .empty-card code {
+  background: rgba(148, 163, 184, 0.14);
+}
+
+:root[data-theme="night"] .tooltip {
+  background: rgba(19, 27, 42, 0.96);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+}
+
+:root[data-theme="night"] .empty-card {
+  background: rgba(19, 27, 42, 0.86);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme="night"] .sidebar-open {
+  background: rgba(19, 27, 42, 0.9);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+}
+
+:root[data-theme="night"] .sidebar::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.28);
 }

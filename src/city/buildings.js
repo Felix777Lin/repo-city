@@ -98,15 +98,15 @@ const FRAGMENT_SHADER = /* glsl */ `
       ? vec2(vLocal.z + 0.5, vLocal.y + 0.5)
       : vec2(vLocal.x + 0.5, vLocal.y + 0.5);
 
-    float cols = max(3.0, floor(vDims.x / 0.55));
-    float rows = max(4.0, floor(vDims.y / 1.1));
+    float cols = max(3.0, floor(vDims.x / 0.8));
+    float rows = max(4.0, floor(vDims.y / 1.5));
     vec2 grid = uv * vec2(cols, rows);
     vec2 cell = floor(grid);
     vec2 frac = fract(grid);
 
     float win =
-      step(0.16, frac.x) * step(frac.x, 0.84) *
-      step(0.32, frac.y) * step(frac.y, 0.8);
+      step(0.3, frac.x) * step(frac.x, 0.7) *
+      step(0.14, frac.y) * step(frac.y, 0.86);
     win *= isSide;
 
     // 暗窗：比楼体略深的凹槽，形成细密的楼层纹理
@@ -138,6 +138,14 @@ export class BuildingField {
     this.buildings = [];
     this.hoveredId = null;
     this.baseColors = [];
+
+    /** 生长动画状态：起始高度 / 目标高度 / 起建时间 / 当前高度 */
+    this.fromHeights = [];
+    this.targetHeights = [];
+    this.startTimes = [];
+    this.currentHeights = [];
+    this.growing = false;
+
     this.dummy = new THREE.Object3D();
 
     const geometry = new THREE.BoxGeometry(1, 1, 1);
@@ -182,32 +190,48 @@ export class BuildingField {
     this.group.add(this.mesh);
   }
 
-  /** 写入一批楼房（数量变化时整体重排） */
+  /** 写入一批楼房：已存在的楼平滑过渡，新楼从 0 开始生长 */
   update(buildings) {
     const count = Math.min(buildings.length, this.capacity);
+
+    // 记住上一帧每栋楼的高度，用于让新增/变高的楼从当前状态继续过渡
+    const previousHeights = new Map();
+    this.buildings.forEach((building, index) => {
+      previousHeights.set(building.id, this.currentHeights[index] ?? building.height);
+    });
+
     this.buildings = buildings.slice(0, count);
     this.baseColors = [];
 
+    const now = performance.now();
     const footprint = CONFIG.building.footprint;
-    const dimsArray = this.dims.array;
     const litArray = this.lit.array;
     const seedArray = this.seed.array;
 
+    this.fromHeights = [];
+    this.targetHeights = [];
+    this.startTimes = [];
+    this.currentHeights = [];
+
     this.buildings.forEach((building, index) => {
-      this.dummy.position.set(building.x, building.height / 2, building.z);
-      this.dummy.scale.set(footprint, Math.max(0.001, building.height), footprint);
-      this.dummy.updateMatrix();
-      this.mesh.setMatrixAt(index, this.dummy.matrix);
+      const from = previousHeights.get(building.id) ?? 0;
+      this.fromHeights.push(from);
+      this.targetHeights.push(building.height);
+      this.currentHeights.push(from);
+      this.startTimes.push(
+        now + Math.min(index * CONFIG.building.staggerMs, CONFIG.building.staggerMaxMs)
+      );
 
       const color = new THREE.Color(building.color);
       if (building.dataMissing) color.multiplyScalar(0.72);
       this.baseColors.push(color);
 
-      dimsArray[index * 3] = footprint;
-      dimsArray[index * 3 + 1] = building.height;
-      dimsArray[index * 3 + 2] = footprint;
+      this.dims.array[index * 3] = footprint;
+      this.dims.array[index * 3 + 2] = footprint;
       litArray[index] = building.dataMissing ? 0 : building.lit;
       seedArray[index] = building.seed;
+
+      this.#writeInstance(index, from);
     });
 
     this.mesh.count = count;
@@ -221,7 +245,78 @@ export class BuildingField {
     this.mesh.computeBoundingSphere();
     this.mesh.computeBoundingBox();
 
+    this.growing =
+      CONFIG.building.growMs > 0 &&
+      this.currentHeights.some((height, index) => height < this.targetHeights[index] - 0.01);
+
     this.#applyColors();
+  }
+
+  /** 把第 index 栋楼写成指定高度（动画每帧调用） */
+  #writeInstance(index, height) {
+    const building = this.buildings[index];
+    if (!building) return;
+    const footprint = CONFIG.building.footprint;
+    const safeHeight = Math.max(0.001, height);
+
+    this.dummy.position.set(building.x, safeHeight / 2, building.z);
+    this.dummy.scale.set(footprint, safeHeight, footprint);
+    this.dummy.updateMatrix();
+    this.mesh.setMatrixAt(index, this.dummy.matrix);
+
+    this.dims.array[index * 3 + 1] = safeHeight;
+  }
+
+  /**
+   * 推进生长动画，由渲染循环每帧调用。
+   * 返回 true 表示这一帧有高度变化，需要上传实例矩阵。
+   */
+  tick(now) {
+    if (!this.growing) return false;
+
+    const duration = Math.max(1, CONFIG.building.growMs);
+    let animating = false;
+    let changed = false;
+
+    for (let index = 0; index < this.buildings.length; index += 1) {
+      const start = this.startTimes[index];
+      if (now < start) {
+        animating = true;
+        continue;
+      }
+
+      const progress = Math.min(1, (now - start) / duration);
+      // easeOutCubic：先快后慢，接近真实工地「封顶」的减速感
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const from = this.fromHeights[index];
+      const height = from + (this.targetHeights[index] - from) * eased;
+
+      if (progress >= 1) {
+        if (Math.abs(this.currentHeights[index] - this.targetHeights[index]) > 0.001) {
+          this.currentHeights[index] = this.targetHeights[index];
+          this.#writeInstance(index, this.currentHeights[index]);
+          changed = true;
+        }
+      } else {
+        this.currentHeights[index] = height;
+        this.#writeInstance(index, height);
+        changed = true;
+        animating = true;
+      }
+    }
+
+    if (changed) {
+      this.mesh.instanceMatrix.needsUpdate = true;
+      this.dims.needsUpdate = true;
+    }
+
+    if (!animating) {
+      this.growing = false;
+      this.mesh.computeBoundingSphere();
+      this.mesh.computeBoundingBox();
+    }
+
+    return changed;
   }
 
   setHover(id) {

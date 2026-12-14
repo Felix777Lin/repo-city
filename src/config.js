@@ -34,6 +34,12 @@ export const CONFIG = {
      * 1.0 = 纯对数（差距最平缓），1.7 左右天际线层次更明显。
      */
     curveExponent: 1.7,
+    /** 生长动画时长（毫秒）：0 表示关闭动画 */
+    growMs: 760,
+    /** 相邻楼房的起建间隔（毫秒），形成错落生长的观感 */
+    staggerMs: 18,
+    /** 错落延迟的上限（毫秒），仓库很多时避免最后一栋等太久 */
+    staggerMaxMs: 480,
   },
 
   /** 活跃度：由 pushedAt 距今时间决定，指数衰减 */
@@ -123,5 +129,46 @@ export const CONFIG = {
     elevation: 1.08,
     /** 限制俯仰角，避免钻到底板以下 */
     maxPolarAngle: Math.PI * 0.47,
+  },
+
+  /**
+   * 白天 / 夜晚主题
+   *
+   * 只改三处：界面 CSS 变量（见 style.css 的 :root[data-theme]）、场景光照、
+   * 楼体 shader 的窗光颜色。切换不重建场景，也不加载任何额外资源。
+   */
+  themes: {
+    day: {
+      key: "day",
+      label: "白天",
+      scene: {
+        skyColor: "#ffffff",
+        groundColor: "#cdd6e2",
+        ambientIntensity: 1.7,
+        lightIntensity: 2.4,
+        platformColor: "#fbfcfe",
+        gridColor: "#c3cede",
+        dropShadowOpacity: 0.22,
+        windowLit: "#ffffff",
+        windowDim: "#9aa6b8",
+        fadeAmount: 0.6,
+      },
+    },
+    night: {
+      key: "night",
+      label: "夜晚",
+      scene: {
+        skyColor: "#55658a",
+        groundColor: "#141c2c",
+        ambientIntensity: 0.95,
+        lightIntensity: 0.85,
+        platformColor: "#232e46",
+        gridColor: "#3d4c6b",
+        dropShadowOpacity: 0.4,
+        windowLit: "#ffe7b3",
+        windowDim: "#151d2c",
+        fadeAmount: 0.45,
+      },
+    },
   },
 };

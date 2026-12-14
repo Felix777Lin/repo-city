@@ -231,8 +231,24 @@ export class CityScene {
     this.handlePointerLeave();
   }
 
+  /** 切换白天 / 夜晚：只改颜色、光照与底板材质，不重建任何对象 */
+  applyTheme(theme) {
+    const uniforms = this.field.material.uniforms;
+    uniforms.uSkyColor.value.set(theme.skyColor);
+    uniforms.uGroundColor.value.set(theme.groundColor);
+    uniforms.uWindowLit.value.set(theme.windowLit);
+    uniforms.uWindowDim.value.set(theme.windowDim);
+    uniforms.uFadeAmount.value = theme.fadeAmount;
+
+    this.ambient.intensity = theme.ambientIntensity;
+    this.sun.intensity = theme.lightIntensity;
+    this.ground.setTheme(theme);
+  }
+
   #render = () => {
     this.controls.update();
+    // 生长动画：每帧推进一次高度
+    this.field.tick(performance.now());
     if (this.pendingPick) {
       this.pendingPick = false;
       this.#updateHover();
